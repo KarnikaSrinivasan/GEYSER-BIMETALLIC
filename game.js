@@ -8,6 +8,7 @@
   const instructionsBtn = document.getElementById("instructions-btn");
   const levelsBtn = document.getElementById("levels-btn");
   const soundBtn = document.getElementById("sound-btn");
+  const muteBtn = document.getElementById("mute-btn");
   const menuBtn = document.getElementById("menu-btn");
   const panelTutorial = document.getElementById("panel-tutorial");
   const panelInstructions = document.getElementById("panel-instructions");
@@ -58,33 +59,78 @@
   const targetTemp = 120;
   const tutorialPractice = { left: false, right: false, jump: false };
   let audioCtx = null;
+  let bgmInterval = null;
 
-  const TUTORIAL_STEPS = [
-    "Geothermal Basin: Move with A / D or Left / Right to explore the basin.",
-    "Bimetallic Strip: Steam heat bends the dual-metal strip! Watch it curve as temperature rises.",
-    "Steam Vents: Watch for pre-eruption steam before a geyser vents high pressure.",
-    "Circuit Latches: Approach a relay box and press E to toggle the circuit latch!",
-  ];
+  function ensureAudioCtx() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+  }
 
-  function playClickSound() {
+  function playTone(freqStart, freqEnd, duration, type = "triangle", volume = 0.08) {
     if (!soundEnabled) return;
     try {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      }
+      ensureAudioCtx();
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(520, audioCtx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(240, audioCtx.currentTime + 0.08);
-      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+      osc.type = type;
+      osc.frequency.setValueAtTime(freqStart, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(freqEnd, audioCtx.currentTime + duration);
+      gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start();
-      osc.stop(audioCtx.currentTime + 0.08);
+      osc.stop(audioCtx.currentTime + duration);
     } catch {
-      // Ignore audio errors if blocked by browser policy
+      // Ignore audio errors
+    }
+  }
+
+  function playClickSound() {
+    playTone(520, 240, 0.08, "triangle", 0.08);
+  }
+
+  function playJumpSound() {
+    playTone(220, 440, 0.12, "sine", 0.06);
+  }
+
+  function playSuccessSound() {
+    playTone(440, 660, 0.15, "triangle", 0.09);
+    setTimeout(() => playTone(660, 880, 0.18, "triangle", 0.08), 90);
+  }
+
+  function startBGM() {
+    if (bgmInterval || !soundEnabled) return;
+    const notes = [110, 130.81, 146.83, 164.81];
+    let step = 0;
+    bgmInterval = setInterval(() => {
+      if (!soundEnabled || !running) return;
+      playTone(notes[step % notes.length], notes[step % notes.length] * 0.99, 0.45, "sine", 0.025);
+      step += 1;
+    }, 600);
+  }
+
+  function stopBGM() {
+    if (bgmInterval) {
+      clearInterval(bgmInterval);
+      bgmInterval = null;
+    }
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    const label = soundEnabled ? "SOUND: ON" : "SOUND: OFF";
+    soundBtn.textContent = label;
+    muteBtn.textContent = label;
+    if (soundEnabled) {
+      playClickSound();
+      if (running) startBGM();
+    } else {
+      stopBGM();
     }
   }
 
@@ -268,6 +314,7 @@
     if (jumpPressed && player.onGround) {
       player.vy = -player.jumpForce;
       player.onGround = false;
+      playJumpSound();
       if (tutorialMode) {
         tutorialPractice.jump = true;
         chkJump.classList.add("done");
@@ -415,7 +462,11 @@
         }
       }
       machine.active = !machine.active;
-      playClickSound();
+      if (machine.active) {
+        playSuccessSound();
+      } else {
+        playClickSound();
+      }
       exitPortal.unlocked = circuitEquipment.length > 0 && circuitEquipment.every((eq) => eq.active);
       if (machine.active) {
         showFeedback(
@@ -922,8 +973,10 @@
   function startGame() {
     overlay.classList.add("hidden");
     menuBtn.classList.remove("hidden");
+    muteBtn.classList.remove("hidden");
     thermalControls.classList.remove("hidden");
     updateThermalControls();
+    startBGM();
     if (!tutorialMode) {
       tutorialBanner.classList.add("hidden");
       hudLevel.textContent = String(currentLevel);
@@ -938,12 +991,14 @@
 
   function openMainMenu() {
     running = false;
+    stopBGM();
     tutorialMode = false;
     tutorialBanner.classList.add("hidden");
     thermalControls.classList.add("hidden");
     levelCompleteOverlay.classList.add("hidden");
     overlay.classList.remove("hidden");
     menuBtn.classList.add("hidden");
+    muteBtn.classList.add("hidden");
     showMenuPanel(null);
   }
 
@@ -1001,11 +1056,8 @@
     showMenuPanel(panelLevels);
   });
 
-  soundBtn.addEventListener("click", () => {
-    soundEnabled = !soundEnabled;
-    soundBtn.textContent = soundEnabled ? "SOUND: ON" : "SOUND: OFF";
-    if (soundEnabled) playClickSound();
-  });
+  soundBtn.addEventListener("click", toggleSound);
+  muteBtn.addEventListener("click", toggleSound);
 
   backBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
