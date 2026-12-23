@@ -80,6 +80,29 @@
     { x: 860, y: 420, width: 150, height: 16, type: "bimetallic" },
   ];
 
+  // Decorative & structural basalt rocks
+  const rocks = [
+    { x: 30, y: WORLD.groundY - 38, width: 65, height: 38, color: "#3d313d" },
+    { x: 310, y: WORLD.groundY - 28, width: 52, height: 28, color: "#4a3b47" },
+    { x: 630, y: WORLD.groundY - 46, width: 78, height: 46, color: "#382c38" },
+    { x: 1140, y: WORLD.groundY - 54, width: 95, height: 54, color: "#433442" },
+  ];
+
+  // Smaller continuous steam vents
+  const steamVents = [
+    { x: 255, width: 28 },
+    { x: 585, width: 24 },
+    { x: 925, width: 30 },
+  ];
+
+  // Circuit equipment (junction boxes, conduits, bimetallic relays)
+  const circuitEquipment = [
+    { x: 110, y: WORLD.groundY - 52, width: 42, height: 52, label: "PWR", active: true },
+    { x: 565, y: 470 - 44, width: 38, height: 44, label: "R-1", active: true },
+    { x: 915, y: 420 - 44, width: 38, height: 44, label: "R-2", active: false },
+    { x: 1110, y: WORLD.groundY - 56, width: 46, height: 56, label: "CORE", active: true },
+  ];
+
   const particles = [];
 
   let running = false;
@@ -131,6 +154,21 @@
         "rgba(255, 120, 50, 0.65)",
         1.8 + Math.random() * 1.2
       );
+    }
+
+    // Continuous steam vents
+    for (const sv of steamVents) {
+      if (Math.random() < 0.3) {
+        spawnParticle(
+          sv.x + Math.random() * sv.width,
+          WORLD.groundY - 4,
+          (Math.random() - 0.5) * 18,
+          -(45 + Math.random() * 45),
+          3 + Math.random() * 4,
+          "rgba(190, 235, 255, 0.45)",
+          0.7 + Math.random() * 0.4
+        );
+      }
     }
 
     for (let i = particles.length - 1; i >= 0; i--) {
@@ -302,8 +340,72 @@
     ctx.fillRect(visorX, player.y + 10, 12, 8);
   }
 
+  function drawRocks() {
+    for (const r of rocks) {
+      ctx.fillStyle = r.color;
+      ctx.beginPath();
+      ctx.moveTo(r.x, WORLD.groundY);
+      ctx.lineTo(r.x + r.width * 0.18, r.y + r.height * 0.25);
+      ctx.lineTo(r.x + r.width * 0.52, r.y);
+      ctx.lineTo(r.x + r.width * 0.85, r.y + r.height * 0.3);
+      ctx.lineTo(r.x + r.width, WORLD.groundY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Mineral highlight vein
+      ctx.strokeStyle = "#6e5668";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+  }
+
+  function drawSteamVents() {
+    for (const sv of steamVents) {
+      ctx.fillStyle = "#4d5966";
+      ctx.fillRect(sv.x, WORLD.groundY - 6, sv.width, 8);
+      ctx.fillStyle = "#88d4f7";
+      ctx.fillRect(sv.x + 4, WORLD.groundY - 4, sv.width - 8, 2);
+    }
+  }
+
+  function drawCircuitEquipment() {
+    // Copper conduit line connecting ground equipment
+    ctx.strokeStyle = "#c9793b";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(131, WORLD.groundY - 12);
+    ctx.lineTo(584, 470 - 12);
+    ctx.lineTo(934, 420 - 12);
+    ctx.lineTo(1133, WORLD.groundY - 12);
+    ctx.stroke();
+
+    for (const eq of circuitEquipment) {
+      // Main chassis
+      ctx.fillStyle = "#2b333d";
+      ctx.fillRect(eq.x, eq.y, eq.width, eq.height);
+      ctx.strokeStyle = "#c9793b";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(eq.x, eq.y, eq.width, eq.height);
+
+      // Status LED
+      ctx.fillStyle = eq.active ? "#4ef29c" : "#ff5a5a";
+      ctx.beginPath();
+      ctx.arc(eq.x + eq.width - 9, eq.y + 10, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Equipment label
+      ctx.fillStyle = "#d9e2ec";
+      ctx.font = "bold 10px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(eq.label, eq.x + eq.width / 2, eq.y + eq.height - 10);
+    }
+  }
+
   function render() {
     drawBackground();
+    drawRocks();
+    drawSteamVents();
+    drawCircuitEquipment();
     drawGeysers();
     drawPlatforms();
     drawParticles();
