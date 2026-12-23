@@ -406,6 +406,14 @@
         playClickSound();
         return;
       }
+      if (!tutorialMode && currentLevel === 3 && !machine.active) {
+        const nextIndex = circuitEquipment.findIndex((eq) => !eq.active);
+        if (circuitEquipment[nextIndex] !== machine) {
+          showFeedback(`SEQUENCE ERROR: Activate ${circuitEquipment[nextIndex].label} next!`, "error");
+          playClickSound();
+          return;
+        }
+      }
       machine.active = !machine.active;
       playClickSound();
       exitPortal.unlocked = circuitEquipment.length > 0 && circuitEquipment.every((eq) => eq.active);
