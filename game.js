@@ -150,6 +150,11 @@
     { x: 1110, y: WORLD.groundY - 56, width: 46, height: 56, label: "CORE", active: true },
   ];
 
+  // Room-condition friction switches
+  const frictionSwitches = [
+    { x: 380, y: WORLD.groundY - 36, width: 34, height: 36 },
+  ];
+
   const particles = [];
 
   let running = false;
@@ -341,7 +346,33 @@
     }, 2400);
   }
 
+  function getNearbyFrictionSwitch() {
+    const px = player.x + player.width / 2;
+    const py = player.y + player.height / 2;
+    for (const sw of frictionSwitches) {
+      const sx = sw.x + sw.width / 2;
+      const sy = sw.y + sw.height / 2;
+      if (Math.abs(px - sx) < 52 && Math.abs(py - sy) < 60) {
+        return sw;
+      }
+    }
+    return null;
+  }
+
+  function toggleRoomFriction() {
+    roomFrictionMode = roomFrictionMode === "high" ? "zero" : "high";
+    hudFriction.textContent = roomFrictionMode === "zero" ? "ZERO-FRICTION" : "HIGH-FRICTION";
+    hudFriction.style.color = roomFrictionMode === "zero" ? "#64f0ff" : "#ff9c54";
+    showFeedback(`SURFACE: ${hudFriction.textContent}`, "info");
+    playClickSound();
+  }
+
   function interactWithMachine() {
+    const sw = getNearbyFrictionSwitch();
+    if (sw) {
+      toggleRoomFriction();
+      return;
+    }
     const machine = getNearbyMachine();
     if (machine) {
       const reqTemp = machine.targetTemp || targetTemp;
@@ -625,6 +656,35 @@
     ctx.stroke();
   }
 
+  function drawFrictionSwitches() {
+    const isZero = roomFrictionMode === "zero";
+    for (const sw of frictionSwitches) {
+      ctx.fillStyle = "#2b333d";
+      ctx.fillRect(sw.x, sw.y, sw.width, sw.height);
+      ctx.strokeStyle = isZero ? "#64f0ff" : "#ff9c54";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(sw.x, sw.y, sw.width, sw.height);
+
+      ctx.fillStyle = isZero ? "#64f0ff" : "#ff9c54";
+      ctx.font = "bold 9px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("FRIC", sw.x + sw.width / 2, sw.y + 22);
+    }
+
+    const nearSw = getNearbyFrictionSwitch();
+    if (nearSw) {
+      ctx.fillStyle = "rgba(18, 14, 22, 0.9)";
+      ctx.fillRect(nearSw.x - 36, nearSw.y - 26, nearSw.width + 72, 20);
+      ctx.strokeStyle = "#64f0ff";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(nearSw.x - 36, nearSw.y - 26, nearSw.width + 72, 20);
+      ctx.fillStyle = "#64f0ff";
+      ctx.font = "bold 11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("[E] SWITCH SURFACE", nearSw.x + nearSw.width / 2, nearSw.y - 12);
+    }
+  }
+
   function drawExitPortal() {
     if (tutorialMode) return;
     ctx.fillStyle = exitPortal.unlocked ? "rgba(78, 242, 156, 0.28)" : "rgba(255, 90, 90, 0.15)";
@@ -644,6 +704,7 @@
     drawRocks();
     drawSteamVents();
     drawCircuitEquipment();
+    drawFrictionSwitches();
     drawExitPortal();
     drawGeysers();
     drawPlatforms();
