@@ -35,7 +35,7 @@
 
   const TUTORIAL_STEPS = [
     "Geothermal Basin: Move with A / D or Left / Right to explore the basin.",
-    "Thermal Strips: Press Space to jump onto a bimetallic thermal strip platform.",
+    "Bimetallic Strip: Steam heat bends the dual-metal strip! Watch it curve as temperature rises.",
     "Steam Vents: Watch for pre-eruption steam before a geyser vents high pressure.",
     "Circuit Latches: Approach a relay box and press E to toggle the circuit latch!",
   ];
@@ -518,6 +518,46 @@
     }
   }
 
+  function drawBimetallicDemo() {
+    const demoX = 335;
+    const demoY = 330;
+    const temp = 40 + Math.round((Math.sin(elapsed * 1.4) * 0.5 + 0.5) * 140); // 40°C - 180°C
+    const bend = ((temp - 40) / 140) * 34; // Bend amount in px
+
+    // Housing box
+    ctx.fillStyle = "rgba(22, 17, 27, 0.85)";
+    ctx.fillRect(demoX - 14, demoY - 34, 156, 78);
+    ctx.strokeStyle = "#64f0ff";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(demoX - 14, demoY - 34, 156, 78);
+
+    // Label & live temperature
+    ctx.fillStyle = "#64f0ff";
+    ctx.font = "bold 10px sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(`BIMETALLIC STRIP  ${temp}°C`, demoX - 6, demoY - 18);
+
+    // Anchor clamp
+    ctx.fillStyle = "#5c6b78";
+    ctx.fillRect(demoX, demoY - 6, 12, 20);
+
+    // Bending dual-metal strip (copper top + steel bottom)
+    ctx.lineWidth = 5;
+    ctx.lineCap = "round";
+
+    ctx.strokeStyle = "#d9823b";
+    ctx.beginPath();
+    ctx.moveTo(demoX + 12, demoY);
+    ctx.quadraticCurveTo(demoX + 66, demoY - bend * 0.3, demoX + 120, demoY - bend);
+    ctx.stroke();
+
+    ctx.strokeStyle = "#8aa1b1";
+    ctx.beginPath();
+    ctx.moveTo(demoX + 12, demoY + 5);
+    ctx.quadraticCurveTo(demoX + 66, demoY + 5 - bend * 0.3, demoX + 120, demoY + 5 - bend);
+    ctx.stroke();
+  }
+
   function render() {
     drawBackground();
     drawRocks();
@@ -525,6 +565,7 @@
     drawCircuitEquipment();
     drawGeysers();
     drawPlatforms();
+    drawBimetallicDemo();
     drawParticles();
     drawPlayer();
   }
