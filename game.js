@@ -47,15 +47,6 @@
   const coolBtn = document.getElementById("cool-btn");
   const heatBtn = document.getElementById("heat-btn");
 
-  const exitPortal = {
-    x: 1180,
-    y: WORLD.groundY - 76,
-    width: 48,
-    height: 76,
-    unlocked: false,
-  };
-
-  let levelComplete = false;
   let soundEnabled = true;
   let gameState = "MENU"; // MENU | TUTORIAL | INSTRUCTIONS | LEVEL_SELECT | PLAYING | LEVEL_COMPLETE | GAME_OVER
   let currentLevel = 1;
@@ -155,6 +146,16 @@
     groundY: 590,
     gravity: 1650,
   };
+
+  const exitPortal = {
+    x: 1180,
+    y: WORLD.groundY - 76,
+    width: 48,
+    height: 76,
+    unlocked: false,
+  };
+
+  let levelComplete = false;
 
   const keys = new Set();
 
