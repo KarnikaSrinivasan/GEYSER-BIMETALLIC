@@ -35,6 +35,7 @@
   const tutorialStepBadge = document.getElementById("tutorial-step-badge");
   const tutorialStepText = document.getElementById("tutorial-step-text");
   const tutorialNextBtn = document.getElementById("tutorial-next-btn");
+  const tutorialPrevBtn = document.getElementById("tutorial-prev-btn");
   const tutorialStartBtn = document.getElementById("tutorial-start-btn");
   const chkLeft = document.getElementById("chk-left");
   const chkRight = document.getElementById("chk-right");
@@ -56,6 +57,7 @@
 
   let levelComplete = false;
   let soundEnabled = true;
+  let gameState = "MENU"; // MENU | TUTORIAL | INSTRUCTIONS | LEVEL_SELECT | PLAYING | LEVEL_COMPLETE | GAME_OVER
   let currentLevel = 1;
   let unlockedLevel = 1;
   let roomFrictionMode = "high"; // "high" | "zero"
@@ -964,11 +966,28 @@
   function updateTutorialBanner() {
     tutorialStepBadge.textContent = `TUTORIAL ${tutorialStep + 1}/${TUTORIAL_STEPS.length}`;
     tutorialStepText.textContent = TUTORIAL_STEPS[tutorialStep];
+    tutorialPrevBtn.classList.toggle("hidden", tutorialStep <= 0);
     tutorialNextBtn.classList.toggle("hidden", tutorialStep >= TUTORIAL_STEPS.length - 1);
+  }
+
+  function setGameState(nextState) {
+    gameState = nextState;
+    if (nextState === "MENU") {
+      showMenuPanel(null);
+    } else if (nextState === "INSTRUCTIONS") {
+      showMenuPanel(panelInstructions);
+    } else if (nextState === "LEVEL_SELECT") {
+      showMenuPanel(panelLevels);
+    } else if (nextState === "TUTORIAL") {
+      overlay.classList.add("hidden");
+    } else if (nextState === "PLAYING") {
+      overlay.classList.add("hidden");
+    }
   }
 
   function startTutorial() {
     tutorialMode = true;
+    setGameState("TUTORIAL");
     tutorialStep = 0;
     tutorialPractice.left = false;
     tutorialPractice.right = false;
@@ -993,7 +1012,10 @@
   }
 
   function startGame() {
+    setGameState(tutorialMode ? "TUTORIAL" : "PLAYING");
     overlay.classList.add("hidden");
+    levelCompleteOverlay.classList.add("hidden");
+    gameOverOverlay.classList.add("hidden");
     menuBtn.classList.remove("hidden");
     muteBtn.classList.remove("hidden");
     restartBtn.classList.remove("hidden");
@@ -1014,6 +1036,7 @@
 
   function openMainMenu() {
     running = false;
+    setGameState("MENU");
     stopBGM();
     tutorialMode = false;
     tutorialBanner.classList.add("hidden");
@@ -1073,12 +1096,20 @@
 
   instructionsBtn.addEventListener("click", () => {
     playClickSound();
-    showMenuPanel(panelInstructions);
+    setGameState("INSTRUCTIONS");
   });
 
   levelsBtn.addEventListener("click", () => {
     playClickSound();
-    showMenuPanel(panelLevels);
+    setGameState("LEVEL_SELECT");
+  });
+
+  tutorialPrevBtn.addEventListener("click", () => {
+    playClickSound();
+    if (tutorialStep > 0) {
+      tutorialStep -= 1;
+      updateTutorialBanner();
+    }
   });
 
   soundBtn.addEventListener("click", toggleSound);
