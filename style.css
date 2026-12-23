@@ -69,6 +69,55 @@ body {
   background: rgba(255, 136, 68, 0.18);
 }
 
+.hud-btn.primary-hud {
+  background: linear-gradient(135deg, #ff9c54, #ff6b35);
+  color: #141018;
+  border: none;
+}
+
+.tutorial-banner {
+  position: absolute;
+  top: 66px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(760px, 92%);
+  background: rgba(18, 14, 22, 0.9);
+  border: 1px solid rgba(100, 240, 255, 0.45);
+  border-radius: 8px;
+  padding: 10px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.tutorial-step-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: #f4ede4;
+}
+
+.tutorial-badge {
+  background: rgba(100, 240, 255, 0.15);
+  color: #64f0ff;
+  border: 1px solid rgba(100, 240, 255, 0.4);
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.tutorial-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
 .hidden {
   display: none !important;
 }

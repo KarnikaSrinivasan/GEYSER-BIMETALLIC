@@ -17,10 +17,24 @@
   const hudLevel = document.getElementById("hud-level");
   const hudPressure = document.getElementById("hud-pressure");
   const hudThermal = document.getElementById("hud-thermal");
+  const tutorialBanner = document.getElementById("tutorial-banner");
+  const tutorialStepBadge = document.getElementById("tutorial-step-badge");
+  const tutorialStepText = document.getElementById("tutorial-step-text");
+  const tutorialNextBtn = document.getElementById("tutorial-next-btn");
+  const tutorialStartBtn = document.getElementById("tutorial-start-btn");
 
   let soundEnabled = true;
   let currentLevel = 1;
+  let tutorialMode = false;
+  let tutorialStep = 0;
   let audioCtx = null;
+
+  const TUTORIAL_STEPS = [
+    "Geothermal Basin: Move with A / D or Left / Right to explore the basin.",
+    "Thermal Strips: Press Space to jump onto a bimetallic thermal strip platform.",
+    "Steam Vents: Watch for pre-eruption steam before a geyser vents high pressure.",
+    "Circuit Latches: Approach a relay box and press E to toggle the circuit latch!",
+  ];
 
   function playClickSound() {
     if (!soundEnabled) return;
@@ -525,9 +539,28 @@
     }
   }
 
+  function updateTutorialBanner() {
+    tutorialStepBadge.textContent = `TUTORIAL ${tutorialStep + 1}/${TUTORIAL_STEPS.length}`;
+    tutorialStepText.textContent = TUTORIAL_STEPS[tutorialStep];
+    tutorialNextBtn.classList.toggle("hidden", tutorialStep >= TUTORIAL_STEPS.length - 1);
+  }
+
+  function startTutorial() {
+    tutorialMode = true;
+    tutorialStep = 0;
+    hudLevel.textContent = "TUT";
+    tutorialBanner.classList.remove("hidden");
+    updateTutorialBanner();
+    startGame();
+  }
+
   function startGame() {
     overlay.classList.add("hidden");
     menuBtn.classList.remove("hidden");
+    if (!tutorialMode) {
+      tutorialBanner.classList.add("hidden");
+      hudLevel.textContent = String(currentLevel);
+    }
     if (!running) {
       running = true;
       lastTime = performance.now();
@@ -537,6 +570,8 @@
 
   function openMainMenu() {
     running = false;
+    tutorialMode = false;
+    tutorialBanner.classList.add("hidden");
     overlay.classList.remove("hidden");
     menuBtn.classList.add("hidden");
     showMenuPanel(null);
@@ -562,12 +597,28 @@
 
   playBtn.addEventListener("click", () => {
     playClickSound();
+    tutorialMode = false;
     startGame();
   });
 
   tutorialBtn.addEventListener("click", () => {
     playClickSound();
-    showMenuPanel(panelTutorial);
+    startTutorial();
+  });
+
+  tutorialNextBtn.addEventListener("click", () => {
+    playClickSound();
+    if (tutorialStep < TUTORIAL_STEPS.length - 1) {
+      tutorialStep += 1;
+      updateTutorialBanner();
+    }
+  });
+
+  tutorialStartBtn.addEventListener("click", () => {
+    playClickSound();
+    tutorialMode = false;
+    currentLevel = 1;
+    startGame();
   });
 
   instructionsBtn.addEventListener("click", () => {
