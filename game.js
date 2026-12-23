@@ -61,9 +61,13 @@
     vx: 0,
     vy: 0,
     speed: 320,
+    accel: 2400,
+    friction: 2200,
     jumpForce: 640,
     onGround: false,
     facing: 1,
+    animState: "idle",
+    animTime: 0,
   };
 
   // Geothermal geyser vents along the basalt floor
@@ -187,14 +191,19 @@
     const moveRight = keys.has("ArrowRight") || keys.has("KeyD");
     const jumpPressed = keys.has("ArrowUp") || keys.has("KeyW") || keys.has("Space");
 
-    player.vx = 0;
-    if (moveLeft) {
-      player.vx = -player.speed;
-      player.facing = -1;
-    }
-    if (moveRight) {
-      player.vx = player.speed;
-      player.facing = 1;
+    const inputDir = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
+
+    if (inputDir !== 0) {
+      player.vx += inputDir * player.accel * dt;
+      player.vx = Math.max(-player.speed, Math.min(player.speed, player.vx));
+      player.facing = inputDir;
+    } else {
+      const decel = player.friction * dt;
+      if (Math.abs(player.vx) <= decel) {
+        player.vx = 0;
+      } else {
+        player.vx -= Math.sign(player.vx) * decel;
+      }
     }
 
     if (jumpPressed && player.onGround) {
@@ -208,10 +217,18 @@
     player.x += player.vx * dt;
     player.y += player.vy * dt;
 
-    // Keep player within horizontal bounds
-    if (player.x < 0) player.x = 0;
+    // Keep player within horizontal and vertical bounds
+    if (player.x < 0) {
+      player.x = 0;
+      player.vx = 0;
+    }
     if (player.x + player.width > WORLD.width) {
       player.x = WORLD.width - player.width;
+      player.vx = 0;
+    }
+    if (player.y < 0) {
+      player.y = 0;
+      player.vy = 0;
     }
 
     player.onGround = false;
@@ -232,6 +249,16 @@
       player.vy = 0;
       player.onGround = true;
     }
+
+    // Animation state machine
+    if (!player.onGround) {
+      player.animState = "jump";
+    } else if (Math.abs(player.vx) > 20) {
+      player.animState = "walk";
+    } else {
+      player.animState = "idle";
+    }
+    player.animTime += dt;
   }
 
   function updateHUD() {
@@ -324,20 +351,45 @@
   }
 
   function drawPlayer() {
-    // Bimetallic probe body
+    const t = player.animTime;
+    const isWalk = player.animState === "walk";
+    const isJump = player.animState === "jump";
+
+    const bob = isWalk ? Math.abs(Math.sin(t * 14)) * -3 : isJump ? -2 : Math.sin(t * 3.5) * 1.5;
+    const legSwing = isWalk ? Math.sin(t * 14) * 6 : isJump ? 4 : 0;
+
+    const bodyX = player.x;
+    const bodyY = player.y + bob;
+    const bodyW = player.width;
+    const bodyH = player.height - 10;
+
+    // Legs
+    ctx.fillStyle = "#5c6b78";
+    ctx.fillRect(bodyX + 6 + legSwing, player.y + bodyH, 8, 10 - (isJump ? 3 : 0));
+    ctx.fillRect(bodyX + bodyW - 14 - legSwing, player.y + bodyH, 8, 10 - (isJump ? 3 : 0));
+
+    // Jump thruster glow
+    if (isJump && player.vy < 0) {
+      ctx.fillStyle = "rgba(100, 240, 255, 0.75)";
+      ctx.beginPath();
+      ctx.arc(bodyX + bodyW / 2, player.y + player.height + 2, 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Bimetallic probe torso (copper + steel)
     ctx.fillStyle = "#d9823b";
-    ctx.fillRect(player.x, player.y, player.width / 2, player.height);
+    ctx.fillRect(bodyX, bodyY, bodyW / 2, bodyH);
     ctx.fillStyle = "#8aa1b1";
-    ctx.fillRect(player.x + player.width / 2, player.y, player.width / 2, player.height);
+    ctx.fillRect(bodyX + bodyW / 2, bodyY, bodyW / 2, bodyH);
 
     ctx.strokeStyle = "#18131a";
     ctx.lineWidth = 2;
-    ctx.strokeRect(player.x, player.y, player.width, player.height);
+    ctx.strokeRect(bodyX, bodyY, bodyW, bodyH);
 
-    // Visor
-    const visorX = player.facing === 1 ? player.x + 18 : player.x + 4;
-    ctx.fillStyle = "#64f0ff";
-    ctx.fillRect(visorX, player.y + 10, 12, 8);
+    // Visor with subtle pulse
+    const visorX = player.facing === 1 ? bodyX + 18 : bodyX + 4;
+    ctx.fillStyle = isJump ? "#9ef9ff" : "#64f0ff";
+    ctx.fillRect(visorX, bodyY + 9, 12, 8);
   }
 
   function drawRocks() {
