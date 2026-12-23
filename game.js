@@ -884,6 +884,7 @@
         { x: 720, y: 360 - 48, width: 44, height: 48, label: "M-3", targetTemp: 150, active: false },
         { x: 990, y: 450 - 48, width: 44, height: 48, label: "M-4", targetTemp: 170, active: false }
       );
+      showFeedback("FINAL CHALLENGE: Activate M-1 -> M-2 -> M-3 -> M-4 in order!", "info");
     }
   }
 
