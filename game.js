@@ -32,6 +32,15 @@
   const coolBtn = document.getElementById("cool-btn");
   const heatBtn = document.getElementById("heat-btn");
 
+  const exitPortal = {
+    x: 1180,
+    y: WORLD.groundY - 76,
+    width: 48,
+    height: 76,
+    unlocked: false,
+  };
+
+  let levelComplete = false;
   let soundEnabled = true;
   let currentLevel = 1;
   let tutorialMode = false;
@@ -317,14 +326,17 @@
     const machine = getNearbyMachine();
     if (machine) {
       const calibrated = Math.abs(stripTemp - targetTemp) <= 5;
-      if (tutorialMode && !calibrated) {
-        tutorialStepText.textContent = `Reach ${targetTemp}°C first using + HEAT / - COOL, then press E!`;
+      if (!calibrated) {
+        if (tutorialMode) {
+          tutorialStepText.textContent = `Reach ${targetTemp}°C first using + HEAT / - COOL, then press E!`;
+        }
         playClickSound();
         return;
       }
       machine.active = !machine.active;
       playClickSound();
-      if (tutorialMode && machine.active && calibrated) {
+      exitPortal.unlocked = circuitEquipment.length > 0 && circuitEquipment.every((eq) => eq.active);
+      if (tutorialMode && machine.active) {
         tutorialStepBadge.textContent = "COMPLETE!";
         tutorialStepText.textContent = "CIRCUIT LATCH ACTIVATED! You are ready for Level 1.";
         tutorialNextBtn.classList.add("hidden");
@@ -579,16 +591,43 @@
     ctx.stroke();
   }
 
+  function drawExitPortal() {
+    if (tutorialMode) return;
+    ctx.fillStyle = exitPortal.unlocked ? "rgba(78, 242, 156, 0.28)" : "rgba(255, 90, 90, 0.15)";
+    ctx.fillRect(exitPortal.x, exitPortal.y, exitPortal.width, exitPortal.height);
+    ctx.strokeStyle = exitPortal.unlocked ? "#4ef29c" : "#ff5a5a";
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(exitPortal.x, exitPortal.y, exitPortal.width, exitPortal.height);
+
+    ctx.fillStyle = exitPortal.unlocked ? "#4ef29c" : "#ff5a5a";
+    ctx.font = "bold 11px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(exitPortal.unlocked ? "EXIT OPEN" : "LOCKED", exitPortal.x + exitPortal.width / 2, exitPortal.y - 8);
+  }
+
   function render() {
     drawBackground();
     drawRocks();
     drawSteamVents();
     drawCircuitEquipment();
+    drawExitPortal();
     drawGeysers();
     drawPlatforms();
     drawBimetallicDemo();
     drawParticles();
     drawPlayer();
+
+    if (levelComplete) {
+      ctx.fillStyle = "rgba(13, 11, 16, 0.78)";
+      ctx.fillRect(0, 0, WORLD.width, WORLD.height);
+      ctx.fillStyle = "#4ef29c";
+      ctx.font = "bold 42px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`LEVEL ${currentLevel} COMPLETE!`, WORLD.width / 2, WORLD.height / 2 - 12);
+      ctx.fillStyle = "#d6ccc2";
+      ctx.font = "18px sans-serif";
+      ctx.fillText("All circuit latches activated. Press MENU or Esc to continue.", WORLD.width / 2, WORLD.height / 2 + 28);
+    }
   }
 
   function loop(timestamp) {
@@ -601,6 +640,19 @@
     updateParticles(dt);
     updatePlayer(dt);
     updateHUD();
+
+    if (
+      !tutorialMode &&
+      !levelComplete &&
+      exitPortal.unlocked &&
+      player.x + player.width > exitPortal.x &&
+      player.x < exitPortal.x + exitPortal.width &&
+      player.y + player.height > exitPortal.y
+    ) {
+      levelComplete = true;
+      playClickSound();
+    }
+
     render();
 
     requestAnimationFrame(loop);
@@ -620,6 +672,8 @@
 
   function loadLevel(levelNum) {
     currentLevel = levelNum;
+    levelComplete = false;
+    exitPortal.unlocked = false;
     player.x = 120;
     player.y = WORLD.groundY - player.height;
     player.vx = 0;
