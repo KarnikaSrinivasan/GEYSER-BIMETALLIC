@@ -212,6 +212,12 @@ body {
   color: #ff5a5a;
 }
 
+.complete-title {
+  font-size: 28px;
+  letter-spacing: 0.12em;
+  color: #4ef29c;
+}
+
 .hidden {
   display: none !important;
 }

@@ -19,6 +19,10 @@
   const hudThermal = document.getElementById("hud-thermal");
   const hudLatches = document.getElementById("hud-latches");
   const feedbackToast = document.getElementById("feedback-toast");
+  const levelCompleteOverlay = document.getElementById("level-complete-overlay");
+  const completeTitle = document.getElementById("complete-title");
+  const nextLevelBtn = document.getElementById("next-level-btn");
+  const completeMenuBtn = document.getElementById("complete-menu-btn");
   const tutorialBanner = document.getElementById("tutorial-banner");
   const tutorialStepBadge = document.getElementById("tutorial-step-badge");
   const tutorialStepText = document.getElementById("tutorial-step-text");
@@ -676,6 +680,8 @@
     ) {
       levelComplete = true;
       playClickSound();
+      completeTitle.textContent = `LEVEL ${currentLevel} COMPLETED!`;
+      levelCompleteOverlay.classList.remove("hidden");
     }
 
     render();
@@ -721,6 +727,27 @@
       circuitEquipment.push(
         { x: 260, y: 500 - 48, width: 44, height: 48, label: "M-1", active: false },
         { x: 740, y: 470 - 48, width: 44, height: 48, label: "M-2", active: false }
+      );
+    } else {
+      platforms.length = 0;
+      platforms.push(
+        { x: 160, y: 510, width: 190, height: 16, type: "bimetallic" },
+        { x: 500, y: 440, width: 190, height: 16, type: "bimetallic" },
+        { x: 840, y: 480, width: 200, height: 16, type: "bimetallic" }
+      );
+
+      geysers.length = 0;
+      geysers.push(
+        { x: 390, width: 64, cycle: 4.5, timer: 1.0, eruptDuration: 1.5, maxHeight: 240 },
+        { x: 730, width: 64, cycle: 4.8, timer: 2.5, eruptDuration: 1.5, maxHeight: 250 },
+        { x: 1060, width: 58, cycle: 4.2, timer: 0.5, eruptDuration: 1.4, maxHeight: 220 }
+      );
+
+      circuitEquipment.length = 0;
+      circuitEquipment.push(
+        { x: 230, y: 510 - 48, width: 44, height: 48, label: "M-1", active: false },
+        { x: 570, y: 440 - 48, width: 44, height: 48, label: "M-2", active: false },
+        { x: 920, y: 480 - 48, width: 44, height: 48, label: "M-3", active: false }
       );
     }
   }
@@ -776,6 +803,7 @@
     tutorialMode = false;
     tutorialBanner.classList.add("hidden");
     thermalControls.classList.add("hidden");
+    levelCompleteOverlay.classList.add("hidden");
     overlay.classList.remove("hidden");
     menuBtn.classList.add("hidden");
     showMenuPanel(null);
@@ -873,6 +901,18 @@
     playClickSound();
     stripTemp = Math.min(180, stripTemp + 10);
     updateThermalControls();
+  });
+
+  nextLevelBtn.addEventListener("click", () => {
+    playClickSound();
+    levelCompleteOverlay.classList.add("hidden");
+    currentLevel = Math.min(3, currentLevel + 1);
+    startGame();
+  });
+
+  completeMenuBtn.addEventListener("click", () => {
+    playClickSound();
+    openMainMenu();
   });
 
   // Initial static render behind the start overlay
