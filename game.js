@@ -316,8 +316,19 @@
   function interactWithMachine() {
     const machine = getNearbyMachine();
     if (machine) {
+      const calibrated = Math.abs(stripTemp - targetTemp) <= 5;
+      if (tutorialMode && !calibrated) {
+        tutorialStepText.textContent = `Reach ${targetTemp}°C first using + HEAT / - COOL, then press E!`;
+        playClickSound();
+        return;
+      }
       machine.active = !machine.active;
       playClickSound();
+      if (tutorialMode && machine.active && calibrated) {
+        tutorialStepBadge.textContent = "COMPLETE!";
+        tutorialStepText.textContent = "CIRCUIT LATCH ACTIVATED! You are ready for Level 1.";
+        tutorialNextBtn.classList.add("hidden");
+      }
     }
   }
 
@@ -514,15 +525,17 @@
 
     const nearby = getNearbyMachine();
     if (nearby) {
+      const calibrated = Math.abs(stripTemp - targetTemp) <= 5;
+      const promptText = calibrated ? "[E] ACTIVATE LATCH" : `SET ${targetTemp}°C FIRST`;
       ctx.fillStyle = "rgba(18, 14, 22, 0.9)";
-      ctx.fillRect(nearby.x - 16, nearby.y - 26, nearby.width + 32, 20);
-      ctx.strokeStyle = "#64f0ff";
+      ctx.fillRect(nearby.x - 28, nearby.y - 26, nearby.width + 56, 20);
+      ctx.strokeStyle = calibrated ? "#4ef29c" : "#ff9c54";
       ctx.lineWidth = 1;
-      ctx.strokeRect(nearby.x - 16, nearby.y - 26, nearby.width + 32, 20);
-      ctx.fillStyle = "#64f0ff";
+      ctx.strokeRect(nearby.x - 28, nearby.y - 26, nearby.width + 56, 20);
+      ctx.fillStyle = calibrated ? "#4ef29c" : "#ff9c54";
       ctx.font = "bold 11px sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("[E] INTERACT", nearby.x + nearby.width / 2, nearby.y - 12);
+      ctx.fillText(promptText, nearby.x + nearby.width / 2, nearby.y - 12);
     }
   }
 
