@@ -22,11 +22,15 @@
   const tutorialStepText = document.getElementById("tutorial-step-text");
   const tutorialNextBtn = document.getElementById("tutorial-next-btn");
   const tutorialStartBtn = document.getElementById("tutorial-start-btn");
+  const chkLeft = document.getElementById("chk-left");
+  const chkRight = document.getElementById("chk-right");
+  const chkJump = document.getElementById("chk-jump");
 
   let soundEnabled = true;
   let currentLevel = 1;
   let tutorialMode = false;
   let tutorialStep = 0;
+  const tutorialPractice = { left: false, right: false, jump: false };
   let audioCtx = null;
 
   const TUTORIAL_STEPS = [
@@ -211,6 +215,15 @@
       player.vx += inputDir * player.accel * dt;
       player.vx = Math.max(-player.speed, Math.min(player.speed, player.vx));
       player.facing = inputDir;
+      if (tutorialMode) {
+        if (inputDir < 0) {
+          tutorialPractice.left = true;
+          chkLeft.classList.add("done");
+        } else {
+          tutorialPractice.right = true;
+          chkRight.classList.add("done");
+        }
+      }
     } else {
       const decel = player.friction * dt;
       if (Math.abs(player.vx) <= decel) {
@@ -223,6 +236,10 @@
     if (jumpPressed && player.onGround) {
       player.vy = -player.jumpForce;
       player.onGround = false;
+      if (tutorialMode) {
+        tutorialPractice.jump = true;
+        chkJump.classList.add("done");
+      }
     }
 
     player.vy += WORLD.gravity * dt;
@@ -548,6 +565,12 @@
   function startTutorial() {
     tutorialMode = true;
     tutorialStep = 0;
+    tutorialPractice.left = false;
+    tutorialPractice.right = false;
+    tutorialPractice.jump = false;
+    chkLeft.classList.remove("done");
+    chkRight.classList.remove("done");
+    chkJump.classList.remove("done");
     hudLevel.textContent = "TUT";
     tutorialBanner.classList.remove("hidden");
     updateTutorialBanner();
