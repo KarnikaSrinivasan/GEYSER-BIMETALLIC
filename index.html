@@ -43,12 +43,24 @@
 
     <div id="level-complete-overlay" class="overlay hidden">
       <div class="menu-card">
-        <div class="menu-badge">BASIN STABILIZED</div>
+        <div id="complete-badge" class="menu-badge">BASIN STABILIZED</div>
         <h2 id="complete-title" class="complete-title">LEVEL 1 COMPLETED!</h2>
-        <p class="menu-subtitle">All circuit latches activated and geothermal exit reached.</p>
+        <p id="complete-subtitle" class="menu-subtitle">All circuit latches activated and geothermal exit reached.</p>
         <div class="menu-buttons">
           <button id="next-level-btn" class="menu-btn primary" type="button">NEXT LEVEL</button>
           <button id="complete-menu-btn" class="menu-btn" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="game-over-overlay" class="overlay hidden">
+      <div class="menu-card">
+        <div class="menu-badge">THERMAL OVERLOAD</div>
+        <h2 class="complete-title" style="color: #ff5a5a;">GAME OVER</h2>
+        <p class="menu-subtitle">Excessive steam eruption damage sustained.</p>
+        <div class="menu-buttons">
+          <button id="gameover-restart-btn" class="menu-btn primary" type="button">RESTART LEVEL</button>
+          <button id="gameover-menu-btn" class="menu-btn" type="button">MAIN MENU</button>
         </div>
       </div>
     </div>

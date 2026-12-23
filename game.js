@@ -23,9 +23,14 @@
   const hudFriction = document.getElementById("hud-friction");
   const feedbackToast = document.getElementById("feedback-toast");
   const levelCompleteOverlay = document.getElementById("level-complete-overlay");
+  const completeBadge = document.getElementById("complete-badge");
   const completeTitle = document.getElementById("complete-title");
+  const completeSubtitle = document.getElementById("complete-subtitle");
   const nextLevelBtn = document.getElementById("next-level-btn");
   const completeMenuBtn = document.getElementById("complete-menu-btn");
+  const gameOverOverlay = document.getElementById("game-over-overlay");
+  const gameoverRestartBtn = document.getElementById("gameover-restart-btn");
+  const gameoverMenuBtn = document.getElementById("gameover-menu-btn");
   const tutorialBanner = document.getElementById("tutorial-banner");
   const tutorialStepBadge = document.getElementById("tutorial-step-badge");
   const tutorialStepText = document.getElementById("tutorial-step-text");
@@ -842,12 +847,21 @@
       player.y + player.height > exitPortal.y
     ) {
       levelComplete = true;
-      playClickSound();
+      playSuccessSound();
       if (currentLevel >= unlockedLevel && unlockedLevel < 3) {
         unlockedLevel = currentLevel + 1;
       }
-      completeTitle.textContent = `LEVEL ${currentLevel} COMPLETED!`;
-      nextLevelBtn.classList.toggle("hidden", currentLevel >= 3);
+      if (currentLevel === 3) {
+        completeBadge.textContent = "MISSION ACCOMPLISHED";
+        completeTitle.textContent = "FINAL VICTORY!";
+        completeSubtitle.textContent = "All three geothermal basins and bimetallic circuits stabilized!";
+        nextLevelBtn.classList.add("hidden");
+      } else {
+        completeBadge.textContent = "BASIN STABILIZED";
+        completeTitle.textContent = `LEVEL ${currentLevel} COMPLETED!`;
+        completeSubtitle.textContent = "All circuit latches activated and geothermal exit reached.";
+        nextLevelBtn.classList.remove("hidden");
+      }
       levelCompleteOverlay.classList.remove("hidden");
     }
 
@@ -1005,6 +1019,7 @@
     tutorialBanner.classList.add("hidden");
     thermalControls.classList.add("hidden");
     levelCompleteOverlay.classList.add("hidden");
+    gameOverOverlay.classList.add("hidden");
     overlay.classList.remove("hidden");
     menuBtn.classList.add("hidden");
     muteBtn.classList.add("hidden");
@@ -1126,6 +1141,17 @@
   });
 
   completeMenuBtn.addEventListener("click", () => {
+    playClickSound();
+    openMainMenu();
+  });
+
+  gameoverRestartBtn.addEventListener("click", () => {
+    playClickSound();
+    gameOverOverlay.classList.add("hidden");
+    loadLevel(currentLevel);
+  });
+
+  gameoverMenuBtn.addEventListener("click", () => {
     playClickSound();
     openMainMenu();
   });
