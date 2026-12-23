@@ -341,11 +341,12 @@
   function interactWithMachine() {
     const machine = getNearbyMachine();
     if (machine) {
-      const calibrated = Math.abs(stripTemp - targetTemp) <= 5;
+      const reqTemp = machine.targetTemp || targetTemp;
+      const calibrated = Math.abs(stripTemp - reqTemp) <= 5;
       if (!calibrated) {
-        showFeedback(`INCORRECT TEMP (${stripTemp}°C): Set ${targetTemp}°C first!`, "error");
+        showFeedback(`INCORRECT TEMP (${stripTemp}°C): Set ${reqTemp}°C first!`, "error");
         if (tutorialMode) {
-          tutorialStepText.textContent = `Reach ${targetTemp}°C first using + HEAT / - COOL, then press E!`;
+          tutorialStepText.textContent = `Reach ${reqTemp}°C first using + HEAT / - COOL, then press E!`;
         }
         playClickSound();
         return;
@@ -566,8 +567,9 @@
 
     const nearby = getNearbyMachine();
     if (nearby) {
-      const calibrated = Math.abs(stripTemp - targetTemp) <= 5;
-      const promptText = calibrated ? "[E] ACTIVATE LATCH" : `SET ${targetTemp}°C FIRST`;
+      const reqTemp = nearby.targetTemp || targetTemp;
+      const calibrated = Math.abs(stripTemp - reqTemp) <= 5;
+      const promptText = calibrated ? "[E] ACTIVATE LATCH" : `SET ${reqTemp}°C FIRST`;
       ctx.fillStyle = "rgba(18, 14, 22, 0.9)";
       ctx.fillRect(nearby.x - 28, nearby.y - 26, nearby.width + 56, 20);
       ctx.strokeStyle = calibrated ? "#4ef29c" : "#ff9c54";
@@ -669,6 +671,7 @@
     updateParticles(dt);
     updatePlayer(dt);
     updateHUD();
+    updateThermalControls();
 
     if (
       !tutorialMode &&
@@ -745,9 +748,9 @@
 
       circuitEquipment.length = 0;
       circuitEquipment.push(
-        { x: 230, y: 510 - 48, width: 44, height: 48, label: "M-1", active: false },
-        { x: 570, y: 440 - 48, width: 44, height: 48, label: "M-2", active: false },
-        { x: 920, y: 480 - 48, width: 44, height: 48, label: "M-3", active: false }
+        { x: 230, y: 510 - 48, width: 44, height: 48, label: "M-1", targetTemp: 100, active: false },
+        { x: 570, y: 440 - 48, width: 44, height: 48, label: "M-2", targetTemp: 140, active: false },
+        { x: 920, y: 480 - 48, width: 44, height: 48, label: "M-3", targetTemp: 160, active: false }
       );
     }
   }
@@ -774,9 +777,11 @@
   }
 
   function updateThermalControls() {
+    const nearby = getNearbyMachine();
+    const reqTemp = nearby && nearby.targetTemp ? nearby.targetTemp : targetTemp;
     ctrlTemp.textContent = `${stripTemp}°C`;
-    ctrlTarget.textContent = `${targetTemp}°C`;
-    const calibrated = Math.abs(stripTemp - targetTemp) <= 5;
+    ctrlTarget.textContent = `${reqTemp}°C`;
+    const calibrated = Math.abs(stripTemp - reqTemp) <= 5;
     ctrlStatus.textContent = calibrated ? "CALIBRATED!" : "ADJUST";
     ctrlStatus.classList.toggle("calibrated", calibrated);
   }
