@@ -438,10 +438,11 @@
   }
 
   function drawBackground() {
+    const isCore = !tutorialMode && currentLevel === 3;
     const skyGrad = ctx.createLinearGradient(0, 0, 0, WORLD.height);
-    skyGrad.addColorStop(0, "#120e1a");
-    skyGrad.addColorStop(0.6, "#1f1626");
-    skyGrad.addColorStop(1, "#3b1c1a");
+    skyGrad.addColorStop(0, isCore ? "#1a0b16" : "#120e1a");
+    skyGrad.addColorStop(0.6, isCore ? "#331124" : "#1f1626");
+    skyGrad.addColorStop(1, isCore ? "#661818" : "#3b1c1a");
     ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, WORLD.width, WORLD.height);
 
@@ -830,7 +831,7 @@
         { x: 260, y: 500 - 48, width: 44, height: 48, label: "M-1", active: false },
         { x: 740, y: 470 - 48, width: 44, height: 48, label: "M-2", active: false }
       );
-    } else {
+    } else if (levelNum === 2) {
       platforms.length = 0;
       platforms.push(
         { x: 160, y: 510, width: 190, height: 16, type: "bimetallic" },
@@ -850,6 +851,30 @@
         { x: 230, y: 510 - 48, width: 44, height: 48, label: "M-1", targetTemp: 100, active: false },
         { x: 570, y: 440 - 48, width: 44, height: 48, label: "M-2", targetTemp: 140, active: false },
         { x: 920, y: 480 - 48, width: 44, height: 48, label: "M-3", targetTemp: 160, active: false }
+      );
+    } else {
+      platforms.length = 0;
+      platforms.push(
+        { x: 130, y: 510, width: 170, height: 16, type: "bimetallic" },
+        { x: 380, y: 430, width: 180, height: 16, type: "bimetallic" },
+        { x: 650, y: 360, width: 180, height: 16, type: "bimetallic" },
+        { x: 920, y: 450, width: 180, height: 16, type: "bimetallic" }
+      );
+
+      geysers.length = 0;
+      geysers.push(
+        { x: 310, width: 60, cycle: 4.0, timer: 0.8, eruptDuration: 1.5, maxHeight: 260 },
+        { x: 575, width: 64, cycle: 4.2, timer: 2.1, eruptDuration: 1.6, maxHeight: 280 },
+        { x: 845, width: 64, cycle: 3.8, timer: 1.2, eruptDuration: 1.4, maxHeight: 260 },
+        { x: 1090, width: 56, cycle: 4.4, timer: 3.0, eruptDuration: 1.5, maxHeight: 240 }
+      );
+
+      circuitEquipment.length = 0;
+      circuitEquipment.push(
+        { x: 190, y: 510 - 48, width: 44, height: 48, label: "M-1", targetTemp: 90, active: false },
+        { x: 450, y: 430 - 48, width: 44, height: 48, label: "M-2", targetTemp: 120, active: false },
+        { x: 720, y: 360 - 48, width: 44, height: 48, label: "M-3", targetTemp: 150, active: false },
+        { x: 990, y: 450 - 48, width: 44, height: 48, label: "M-4", targetTemp: 170, active: false }
       );
     }
   }
