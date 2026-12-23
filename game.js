@@ -17,6 +17,8 @@
   const hudLevel = document.getElementById("hud-level");
   const hudPressure = document.getElementById("hud-pressure");
   const hudThermal = document.getElementById("hud-thermal");
+  const hudLatches = document.getElementById("hud-latches");
+  const feedbackToast = document.getElementById("feedback-toast");
   const tutorialBanner = document.getElementById("tutorial-banner");
   const tutorialStepBadge = document.getElementById("tutorial-step-badge");
   const tutorialStepText = document.getElementById("tutorial-step-text");
@@ -322,11 +324,22 @@
     return null;
   }
 
+  let toastTimer = null;
+  function showFeedback(message, type = "info") {
+    feedbackToast.textContent = message;
+    feedbackToast.className = `feedback-toast ${type}`;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      feedbackToast.classList.add("hidden");
+    }, 2400);
+  }
+
   function interactWithMachine() {
     const machine = getNearbyMachine();
     if (machine) {
       const calibrated = Math.abs(stripTemp - targetTemp) <= 5;
       if (!calibrated) {
+        showFeedback(`INCORRECT TEMP (${stripTemp}°C): Set ${targetTemp}°C first!`, "error");
         if (tutorialMode) {
           tutorialStepText.textContent = `Reach ${targetTemp}°C first using + HEAT / - COOL, then press E!`;
         }
@@ -336,6 +349,16 @@
       machine.active = !machine.active;
       playClickSound();
       exitPortal.unlocked = circuitEquipment.length > 0 && circuitEquipment.every((eq) => eq.active);
+      if (machine.active) {
+        showFeedback(
+          exitPortal.unlocked
+            ? `${machine.label} ACTIVATED! EXIT UNLOCKED!`
+            : `${machine.label} ACTIVATED!`,
+          "success"
+        );
+      } else {
+        showFeedback(`${machine.label} DEACTIVATED`, "info");
+      }
       if (tutorialMode && machine.active) {
         tutorialStepBadge.textContent = "COMPLETE!";
         tutorialStepText.textContent = "CIRCUIT LATCH ACTIVATED! You are ready for Level 1.";
@@ -350,6 +373,8 @@
     );
     hudPressure.textContent = `${avgPressure}%`;
     hudThermal.textContent = avgPressure > 65 ? "ELEVATED" : "NOMINAL";
+    const activeCount = circuitEquipment.filter((eq) => eq.active).length;
+    hudLatches.textContent = `${activeCount}/${circuitEquipment.length}`;
   }
 
   function drawBackground() {

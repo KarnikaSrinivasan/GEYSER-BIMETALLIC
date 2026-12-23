@@ -185,6 +185,33 @@ body {
   gap: 8px;
 }
 
+.feedback-toast {
+  position: absolute;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 18px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  background: rgba(18, 14, 22, 0.92);
+  border: 1px solid #ff9c54;
+  color: #ff9c54;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.feedback-toast.success {
+  border-color: #4ef29c;
+  color: #4ef29c;
+}
+
+.feedback-toast.error {
+  border-color: #ff5a5a;
+  color: #ff5a5a;
+}
+
 .hidden {
   display: none !important;
 }
