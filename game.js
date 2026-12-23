@@ -312,6 +312,26 @@
       player.onGround = true;
     }
 
+    // Eruption pressure route-blocking in Level 2+
+    if (!tutorialMode && currentLevel >= 2) {
+      for (const g of geysers) {
+        if (g.timer < g.eruptDuration) {
+          const progress = g.timer / g.eruptDuration;
+          const colHeight = g.maxHeight * Math.sin(progress * Math.PI);
+          const colTop = WORLD.groundY - colHeight;
+          const overlapsX = player.x + player.width > g.x + 8 && player.x < g.x + g.width - 8;
+          const overlapsY = player.y + player.height > colTop && player.y < WORLD.groundY;
+          if (overlapsX && overlapsY) {
+            const pushDir = player.x + player.width / 2 < g.x + g.width / 2 ? -1 : 1;
+            player.vx = pushDir * 360;
+            player.vy = -340;
+            player.onGround = false;
+            showFeedback("STEAM ERUPTION! Route temporarily blocked.", "error");
+          }
+        }
+      }
+    }
+
     // Animation state machine
     if (!player.onGround) {
       player.animState = "jump";
@@ -458,6 +478,13 @@
       ctx.fillRect(g.x - 6, WORLD.groundY - 8, g.width + 12, 12);
       ctx.fillStyle = "#ff7838";
       ctx.fillRect(g.x + 6, WORLD.groundY - 4, g.width - 12, 4);
+
+      // Pressure indicator bar on vent rim
+      const pressureRatio = g.timer < g.eruptDuration ? 1 : g.timer / g.cycle;
+      ctx.fillStyle = "#18131a";
+      ctx.fillRect(g.x, WORLD.groundY + 6, g.width, 6);
+      ctx.fillStyle = pressureRatio > 0.78 ? "#ff5a5a" : pressureRatio > 0.5 ? "#ff9c54" : "#64f0ff";
+      ctx.fillRect(g.x + 1, WORLD.groundY + 7, (g.width - 2) * pressureRatio, 4);
 
       // Active eruption column
       if (g.timer < g.eruptDuration) {
