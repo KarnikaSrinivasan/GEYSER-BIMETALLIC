@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Geyser Bimetallic</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="game-canvas" width="1280" height="720"></canvas>
+    <div id="hud">
+      <div class="hud-item">
+        <span class="hud-label">PRESSURE</span>
+        <span id="hud-pressure" class="hud-value">0%</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">THERMAL</span>
+        <span id="hud-thermal" class="hud-value">NOMINAL</span>
+      </div>
+    </div>
+    <div id="overlay" class="overlay">
+      <h1>GEYSER BIMETALLIC</h1>
+      <p>Geothermal Calibration &amp; Vent Navigation</p>
+      <p class="controls-hint">Move: A / D or &larr; / &rarr; &nbsp;|&nbsp; Jump: W / &uarr; / Space</p>
+      <button id="start-btn" type="button">START ENGINE</button>
+    </div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
