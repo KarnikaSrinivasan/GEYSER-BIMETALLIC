@@ -8,6 +8,7 @@
   const instructionsBtn = document.getElementById("instructions-btn");
   const levelsBtn = document.getElementById("levels-btn");
   const soundBtn = document.getElementById("sound-btn");
+  const restartBtn = document.getElementById("restart-btn");
   const muteBtn = document.getElementById("mute-btn");
   const menuBtn = document.getElementById("menu-btn");
   const panelTutorial = document.getElementById("panel-tutorial");
@@ -58,6 +59,13 @@
   let stripTemp = 80;
   const targetTemp = 120;
   const tutorialPractice = { left: false, right: false, jump: false };
+  const TUTORIAL_STEPS = [
+    "Geothermal Basin: Move with A / D or Left / Right to explore the basin.",
+    "Bimetallic Strip: Steam heat bends the dual-metal strip! Watch it curve as temperature rises.",
+    "Steam Vents: Watch for pre-eruption steam before a geyser vents high pressure.",
+    "Circuit Latches: Approach a relay box and press E to toggle the circuit latch!",
+  ];
+
   let audioCtx = null;
   let bgmInterval = null;
 
@@ -974,6 +982,7 @@
     overlay.classList.add("hidden");
     menuBtn.classList.remove("hidden");
     muteBtn.classList.remove("hidden");
+    restartBtn.classList.remove("hidden");
     thermalControls.classList.remove("hidden");
     updateThermalControls();
     startBGM();
@@ -999,6 +1008,7 @@
     overlay.classList.remove("hidden");
     menuBtn.classList.add("hidden");
     muteBtn.classList.add("hidden");
+    restartBtn.classList.add("hidden");
     showMenuPanel(null);
   }
 
@@ -1084,6 +1094,16 @@
   menuBtn.addEventListener("click", () => {
     playClickSound();
     openMainMenu();
+  });
+
+  restartBtn.addEventListener("click", () => {
+    playClickSound();
+    levelCompleteOverlay.classList.add("hidden");
+    if (tutorialMode) {
+      startTutorial();
+    } else {
+      loadLevel(currentLevel);
+    }
   });
 
   coolBtn.addEventListener("click", () => {
