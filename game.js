@@ -2,9 +2,47 @@
   const canvas = document.getElementById("game-canvas");
   const ctx = canvas.getContext("2d");
   const overlay = document.getElementById("overlay");
-  const startBtn = document.getElementById("start-btn");
+  const mainMenu = document.getElementById("main-menu");
+  const playBtn = document.getElementById("play-btn");
+  const tutorialBtn = document.getElementById("tutorial-btn");
+  const instructionsBtn = document.getElementById("instructions-btn");
+  const levelsBtn = document.getElementById("levels-btn");
+  const soundBtn = document.getElementById("sound-btn");
+  const menuBtn = document.getElementById("menu-btn");
+  const panelTutorial = document.getElementById("panel-tutorial");
+  const panelInstructions = document.getElementById("panel-instructions");
+  const panelLevels = document.getElementById("panel-levels");
+  const backBtns = document.querySelectorAll(".back-btn");
+  const levelCards = document.querySelectorAll(".level-card");
+  const hudLevel = document.getElementById("hud-level");
   const hudPressure = document.getElementById("hud-pressure");
   const hudThermal = document.getElementById("hud-thermal");
+
+  let soundEnabled = true;
+  let currentLevel = 1;
+  let audioCtx = null;
+
+  function playClickSound() {
+    if (!soundEnabled) return;
+    try {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(240, audioCtx.currentTime + 0.08);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.08);
+    } catch {
+      // Ignore audio errors if blocked by browser policy
+    }
+  }
 
   const WORLD = {
     width: canvas.width,
@@ -287,7 +325,40 @@
     requestAnimationFrame(loop);
   }
 
+  function showMenuPanel(panel) {
+    mainMenu.classList.add("hidden");
+    panelTutorial.classList.add("hidden");
+    panelInstructions.classList.add("hidden");
+    panelLevels.classList.add("hidden");
+    if (panel) {
+      panel.classList.remove("hidden");
+    } else {
+      mainMenu.classList.remove("hidden");
+    }
+  }
+
+  function startGame() {
+    overlay.classList.add("hidden");
+    menuBtn.classList.remove("hidden");
+    if (!running) {
+      running = true;
+      lastTime = performance.now();
+      requestAnimationFrame(loop);
+    }
+  }
+
+  function openMainMenu() {
+    running = false;
+    overlay.classList.remove("hidden");
+    menuBtn.classList.add("hidden");
+    showMenuPanel(null);
+  }
+
   window.addEventListener("keydown", (e) => {
+    if (e.code === "Escape" && running) {
+      openMainMenu();
+      return;
+    }
     if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
       e.preventDefault();
     }
@@ -298,13 +369,52 @@
     keys.delete(e.code);
   });
 
-  startBtn.addEventListener("click", () => {
-    overlay.classList.add("hidden");
-    if (!running) {
-      running = true;
-      lastTime = performance.now();
-      requestAnimationFrame(loop);
-    }
+  playBtn.addEventListener("click", () => {
+    playClickSound();
+    startGame();
+  });
+
+  tutorialBtn.addEventListener("click", () => {
+    playClickSound();
+    showMenuPanel(panelTutorial);
+  });
+
+  instructionsBtn.addEventListener("click", () => {
+    playClickSound();
+    showMenuPanel(panelInstructions);
+  });
+
+  levelsBtn.addEventListener("click", () => {
+    playClickSound();
+    showMenuPanel(panelLevels);
+  });
+
+  soundBtn.addEventListener("click", () => {
+    soundEnabled = !soundEnabled;
+    soundBtn.textContent = soundEnabled ? "SOUND: ON" : "SOUND: OFF";
+    if (soundEnabled) playClickSound();
+  });
+
+  backBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      playClickSound();
+      showMenuPanel(null);
+    });
+  });
+
+  levelCards.forEach((card) => {
+    card.addEventListener("click", () => {
+      playClickSound();
+      levelCards.forEach((c) => c.classList.remove("active"));
+      card.classList.add("active");
+      currentLevel = Number(card.dataset.level);
+      hudLevel.textContent = String(currentLevel);
+    });
+  });
+
+  menuBtn.addEventListener("click", () => {
+    playClickSound();
+    openMainMenu();
   });
 
   // Initial static render behind the start overlay

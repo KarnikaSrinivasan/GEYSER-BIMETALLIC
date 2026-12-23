@@ -10,20 +10,72 @@
   <div id="game-container">
     <canvas id="game-canvas" width="1280" height="720"></canvas>
     <div id="hud">
-      <div class="hud-item">
-        <span class="hud-label">PRESSURE</span>
-        <span id="hud-pressure" class="hud-value">0%</span>
+      <div class="hud-left">
+        <div class="hud-item">
+          <span class="hud-label">LEVEL</span>
+          <span id="hud-level" class="hud-value">1</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">PRESSURE</span>
+          <span id="hud-pressure" class="hud-value">0%</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">THERMAL</span>
+          <span id="hud-thermal" class="hud-value">NOMINAL</span>
+        </div>
       </div>
-      <div class="hud-item">
-        <span class="hud-label">THERMAL</span>
-        <span id="hud-thermal" class="hud-value">NOMINAL</span>
-      </div>
+      <button id="menu-btn" class="hud-btn hidden" type="button">MENU</button>
     </div>
+
     <div id="overlay" class="overlay">
-      <h1>GEYSER BIMETALLIC</h1>
-      <p>Geothermal Calibration &amp; Vent Navigation</p>
-      <p class="controls-hint">Move: A / D or &larr; / &rarr; &nbsp;|&nbsp; Jump: W / &uarr; / Space</p>
-      <button id="start-btn" type="button">START ENGINE</button>
+      <div class="menu-card">
+        <div class="menu-badge">GEOTHERMAL CALIBRATION</div>
+        <h1>GEYSER BIMETALLIC</h1>
+        <p class="menu-subtitle">Navigate thermal vents &amp; stabilize bimetallic plates</p>
+
+        <div id="main-menu" class="menu-buttons">
+          <button id="play-btn" class="menu-btn primary" type="button">PLAY</button>
+          <button id="tutorial-btn" class="menu-btn" type="button">TUTORIAL</button>
+          <button id="instructions-btn" class="menu-btn" type="button">INSTRUCTIONS</button>
+          <button id="levels-btn" class="menu-btn" type="button">LEVEL SELECTION</button>
+          <button id="sound-btn" class="menu-btn" type="button">SOUND: ON</button>
+        </div>
+
+        <div id="panel-tutorial" class="menu-panel hidden">
+          <h2>TUTORIAL</h2>
+          <p>1. Watch for pre-eruption steam before a geyser fires.</p>
+          <p>2. Use bimetallic platforms to stay above high-pressure vents.</p>
+          <p>3. Monitor the Thermal &amp; Pressure gauges in the HUD.</p>
+          <button class="menu-btn back-btn" type="button">BACK TO MENU</button>
+        </div>
+
+        <div id="panel-instructions" class="menu-panel hidden">
+          <h2>INSTRUCTIONS</h2>
+          <p><strong>Move:</strong> A / D or &larr; / &rarr;</p>
+          <p><strong>Jump:</strong> W / &uarr; / Space</p>
+          <p><strong>Menu:</strong> Esc or MENU button</p>
+          <button class="menu-btn back-btn" type="button">BACK TO MENU</button>
+        </div>
+
+        <div id="panel-levels" class="menu-panel hidden">
+          <h2>LEVEL SELECTION</h2>
+          <div class="level-grid">
+            <button class="level-card active" data-level="1" type="button">
+              <span class="level-num">LEVEL 1</span>
+              <span class="level-name">Basalt Basin</span>
+            </button>
+            <button class="level-card" data-level="2" type="button">
+              <span class="level-num">LEVEL 2</span>
+              <span class="level-name">Twin Vents</span>
+            </button>
+            <button class="level-card" data-level="3" type="button">
+              <span class="level-num">LEVEL 3</span>
+              <span class="level-name">Magma Core</span>
+            </button>
+          </div>
+          <button class="menu-btn back-btn" type="button">BACK TO MENU</button>
+        </div>
+      </div>
     </div>
   </div>
   <script src="game.js"></script>
