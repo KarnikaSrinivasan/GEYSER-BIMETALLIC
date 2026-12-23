@@ -618,6 +618,34 @@
     }
   }
 
+  function loadLevel(levelNum) {
+    currentLevel = levelNum;
+    player.x = 120;
+    player.y = WORLD.groundY - player.height;
+    player.vx = 0;
+    player.vy = 0;
+
+    if (levelNum === 1) {
+      platforms.length = 0;
+      platforms.push(
+        { x: 180, y: 500, width: 220, height: 16, type: "bimetallic" },
+        { x: 640, y: 470, width: 240, height: 16, type: "bimetallic" }
+      );
+
+      geysers.length = 0;
+      geysers.push(
+        { x: 480, width: 58, cycle: 5.5, timer: 2.0, eruptDuration: 1.4, maxHeight: 200 },
+        { x: 960, width: 58, cycle: 6.0, timer: 4.0, eruptDuration: 1.4, maxHeight: 200 }
+      );
+
+      circuitEquipment.length = 0;
+      circuitEquipment.push(
+        { x: 260, y: 500 - 48, width: 44, height: 48, label: "M-1", active: false },
+        { x: 740, y: 470 - 48, width: 44, height: 48, label: "M-2", active: false }
+      );
+    }
+  }
+
   function updateTutorialBanner() {
     tutorialStepBadge.textContent = `TUTORIAL ${tutorialStep + 1}/${TUTORIAL_STEPS.length}`;
     tutorialStepText.textContent = TUTORIAL_STEPS[tutorialStep];
@@ -655,6 +683,7 @@
     if (!tutorialMode) {
       tutorialBanner.classList.add("hidden");
       hudLevel.textContent = String(currentLevel);
+      loadLevel(currentLevel);
     }
     if (!running) {
       running = true;
