@@ -18,6 +18,7 @@
   const hudPressure = document.getElementById("hud-pressure");
   const hudThermal = document.getElementById("hud-thermal");
   const hudLatches = document.getElementById("hud-latches");
+  const hudFriction = document.getElementById("hud-friction");
   const feedbackToast = document.getElementById("feedback-toast");
   const levelCompleteOverlay = document.getElementById("level-complete-overlay");
   const completeTitle = document.getElementById("complete-title");
@@ -49,6 +50,7 @@
   let levelComplete = false;
   let soundEnabled = true;
   let currentLevel = 1;
+  let roomFrictionMode = "high"; // "high" | "zero"
   let tutorialMode = false;
   let tutorialStep = 0;
   let stripTemp = 80;
@@ -248,7 +250,8 @@
         }
       }
     } else {
-      const decel = player.friction * dt;
+      const activeFriction = roomFrictionMode === "zero" ? 140 : player.friction;
+      const decel = activeFriction * dt;
       if (Math.abs(player.vx) <= decel) {
         player.vx = 0;
       } else {
@@ -708,6 +711,9 @@
     currentLevel = levelNum;
     levelComplete = false;
     exitPortal.unlocked = false;
+    roomFrictionMode = levelNum >= 2 ? "zero" : "high";
+    hudFriction.textContent = roomFrictionMode === "zero" ? "ZERO-FRICTION" : "HIGH-FRICTION";
+    hudFriction.style.color = roomFrictionMode === "zero" ? "#64f0ff" : "#ff9c54";
     player.x = 120;
     player.y = WORLD.groundY - player.height;
     player.vx = 0;
