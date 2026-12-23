@@ -25,11 +25,19 @@
   const chkLeft = document.getElementById("chk-left");
   const chkRight = document.getElementById("chk-right");
   const chkJump = document.getElementById("chk-jump");
+  const thermalControls = document.getElementById("thermal-controls");
+  const ctrlTemp = document.getElementById("ctrl-temp");
+  const ctrlTarget = document.getElementById("ctrl-target");
+  const ctrlStatus = document.getElementById("ctrl-status");
+  const coolBtn = document.getElementById("cool-btn");
+  const heatBtn = document.getElementById("heat-btn");
 
   let soundEnabled = true;
   let currentLevel = 1;
   let tutorialMode = false;
   let tutorialStep = 0;
+  let stripTemp = 80;
+  const targetTemp = 120;
   const tutorialPractice = { left: false, right: false, jump: false };
   let audioCtx = null;
 
@@ -521,7 +529,7 @@
   function drawBimetallicDemo() {
     const demoX = 335;
     const demoY = 330;
-    const temp = 40 + Math.round((Math.sin(elapsed * 1.4) * 0.5 + 0.5) * 140); // 40°C - 180°C
+    const temp = stripTemp; // Controlled by + HEAT / - COOL buttons
     const bend = ((temp - 40) / 140) * 34; // Bend amount in px
 
     // Housing box
@@ -618,9 +626,19 @@
     startGame();
   }
 
+  function updateThermalControls() {
+    ctrlTemp.textContent = `${stripTemp}°C`;
+    ctrlTarget.textContent = `${targetTemp}°C`;
+    const calibrated = Math.abs(stripTemp - targetTemp) <= 5;
+    ctrlStatus.textContent = calibrated ? "CALIBRATED!" : "ADJUST";
+    ctrlStatus.classList.toggle("calibrated", calibrated);
+  }
+
   function startGame() {
     overlay.classList.add("hidden");
     menuBtn.classList.remove("hidden");
+    thermalControls.classList.remove("hidden");
+    updateThermalControls();
     if (!tutorialMode) {
       tutorialBanner.classList.add("hidden");
       hudLevel.textContent = String(currentLevel);
@@ -636,6 +654,7 @@
     running = false;
     tutorialMode = false;
     tutorialBanner.classList.add("hidden");
+    thermalControls.classList.add("hidden");
     overlay.classList.remove("hidden");
     menuBtn.classList.add("hidden");
     showMenuPanel(null);
@@ -721,6 +740,18 @@
   menuBtn.addEventListener("click", () => {
     playClickSound();
     openMainMenu();
+  });
+
+  coolBtn.addEventListener("click", () => {
+    playClickSound();
+    stripTemp = Math.max(40, stripTemp - 10);
+    updateThermalControls();
+  });
+
+  heatBtn.addEventListener("click", () => {
+    playClickSound();
+    stripTemp = Math.min(180, stripTemp + 10);
+    updateThermalControls();
   });
 
   // Initial static render behind the start overlay
