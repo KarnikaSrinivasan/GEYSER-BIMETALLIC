@@ -1068,10 +1068,29 @@
     keys.delete(e.code);
   });
 
+  function showMainMenu() {
+    openMainMenu();
+  }
+
+  function showInstructions() {
+    playClickSound();
+    setGameState("INSTRUCTIONS");
+  }
+
+  function showLevelSelection() {
+    playClickSound();
+    setGameState("LEVEL_SELECT");
+  }
+
+  function startLevel(levelNumber) {
+    tutorialMode = false;
+    currentLevel = levelNumber;
+    startGame();
+  }
+
   playBtn.addEventListener("click", () => {
     playClickSound();
-    tutorialMode = false;
-    startGame();
+    startLevel(currentLevel || 1);
   });
 
   tutorialBtn.addEventListener("click", () => {
@@ -1089,20 +1108,12 @@
 
   tutorialStartBtn.addEventListener("click", () => {
     playClickSound();
-    tutorialMode = false;
-    currentLevel = 1;
-    startGame();
+    startLevel(1);
   });
 
-  instructionsBtn.addEventListener("click", () => {
-    playClickSound();
-    setGameState("INSTRUCTIONS");
-  });
+  instructionsBtn.addEventListener("click", showInstructions);
 
-  levelsBtn.addEventListener("click", () => {
-    playClickSound();
-    setGameState("LEVEL_SELECT");
-  });
+  levelsBtn.addEventListener("click", showLevelSelection);
 
   tutorialPrevBtn.addEventListener("click", () => {
     playClickSound();
