@@ -261,6 +261,27 @@
     player.animTime += dt;
   }
 
+  function getNearbyMachine() {
+    const px = player.x + player.width / 2;
+    const py = player.y + player.height / 2;
+    for (const eq of circuitEquipment) {
+      const ex = eq.x + eq.width / 2;
+      const ey = eq.y + eq.height / 2;
+      if (Math.abs(px - ex) < 56 && Math.abs(py - ey) < 64) {
+        return eq;
+      }
+    }
+    return null;
+  }
+
+  function interactWithMachine() {
+    const machine = getNearbyMachine();
+    if (machine) {
+      machine.active = !machine.active;
+      playClickSound();
+    }
+  }
+
   function updateHUD() {
     const avgPressure = Math.round(
       (geysers.reduce((sum, g) => sum + (1 - g.timer / g.cycle), 0) / geysers.length) * 100
@@ -451,6 +472,19 @@
       ctx.textAlign = "center";
       ctx.fillText(eq.label, eq.x + eq.width / 2, eq.y + eq.height - 10);
     }
+
+    const nearby = getNearbyMachine();
+    if (nearby) {
+      ctx.fillStyle = "rgba(18, 14, 22, 0.9)";
+      ctx.fillRect(nearby.x - 16, nearby.y - 26, nearby.width + 32, 20);
+      ctx.strokeStyle = "#64f0ff";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(nearby.x - 16, nearby.y - 26, nearby.width + 32, 20);
+      ctx.fillStyle = "#64f0ff";
+      ctx.font = "bold 11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("[E] INTERACT", nearby.x + nearby.width / 2, nearby.y - 12);
+    }
   }
 
   function render() {
@@ -512,6 +546,9 @@
     if (e.code === "Escape" && running) {
       openMainMenu();
       return;
+    }
+    if (e.code === "KeyE" && running && !e.repeat) {
+      interactWithMachine();
     }
     if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
       e.preventDefault();

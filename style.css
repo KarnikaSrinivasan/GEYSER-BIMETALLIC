@@ -73,6 +73,27 @@ body {
   display: none !important;
 }
 
+.controls-bar {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(18, 14, 22, 0.8);
+  border: 1px solid rgba(255, 136, 68, 0.35);
+  border-radius: 6px;
+  padding: 6px 16px;
+  display: flex;
+  gap: 18px;
+  font-size: 13px;
+  color: #d6ccc2;
+  pointer-events: none;
+  letter-spacing: 0.05em;
+}
+
+.controls-bar strong {
+  color: #ff9c54;
+}
+
 .hud-item {
   background: rgba(18, 14, 22, 0.78);
   border: 1px solid rgba(255, 136, 68, 0.35);
