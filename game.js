@@ -50,6 +50,7 @@
   let levelComplete = false;
   let soundEnabled = true;
   let currentLevel = 1;
+  let unlockedLevel = 1;
   let roomFrictionMode = "high"; // "high" | "zero"
   let tutorialMode = false;
   let tutorialStep = 0;
@@ -774,7 +775,11 @@
     ) {
       levelComplete = true;
       playClickSound();
+      if (currentLevel >= unlockedLevel && unlockedLevel < 3) {
+        unlockedLevel = currentLevel + 1;
+      }
       completeTitle.textContent = `LEVEL ${currentLevel} COMPLETED!`;
+      nextLevelBtn.classList.toggle("hidden", currentLevel >= 3);
       levelCompleteOverlay.classList.remove("hidden");
     }
 
@@ -977,10 +982,15 @@
 
   levelCards.forEach((card) => {
     card.addEventListener("click", () => {
+      const lvl = Number(card.dataset.level);
+      if (lvl > unlockedLevel) {
+        showFeedback(`Complete Level ${lvl - 1} to unlock Level ${lvl}!`, "error");
+        return;
+      }
       playClickSound();
       levelCards.forEach((c) => c.classList.remove("active"));
       card.classList.add("active");
-      currentLevel = Number(card.dataset.level);
+      currentLevel = lvl;
       hudLevel.textContent = String(currentLevel);
     });
   });
